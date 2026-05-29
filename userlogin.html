@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <link rel="stylesheet" href="./css/login.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/nav.css">
+  <link rel="stylesheet" href="./css/footer.css"> 
+  
+
+</head>
+
+<body>
+
+
+  <nav>
+
+    <ul>
+      <li><a href="./home.html"><img src="./img/logo.png" alt="WhatsApp"></a></li>
+      <li><a href="home.html">home</a></li>
+      <li><a href="userprofesor.html">Profesor</a></li>
+      <li><a href="useracudiente.html">Acudiente</a></li>
+      <li><a href="coordinador.html">Coordinador</a></li>
+      <li><a href="userlogin.html">Login</a></li>
+
+    </ul>
+  </nav>
+  <main>
+    <div class="login-container">
+
+      <h1 class="logo-login">ASISTE+</h1>
+
+      <form class="login-form" id="loginForm">
+        <label for="tipo-usuario">Tipo de Usuario</label>
+        <select id="tipo-usuario" name="tipo-usuario">
+          <option value="docente">Docente</option>
+          <option value="estudiante">Estudiante</option>
+          <option value="acudiente">Acudiente</option>
+          <option value="coordinador">Coordinador</option>
+        </select>
+
+        <label for="usuario">Usuario</label>
+        <input type="text" id="usuario" name="usuario" required>
+
+        <label for="contrasena">Contraseña</label>
+        <input type="password" id="contrasena" name="contrasena" required>
+
+        <div id="loginError" class="login-error" aria-live="polite" style="min-height:1.2em;margin-bottom:.5rem;color:#b00020"></div>
+        <button type="submit" class="btn-ingresar">Ingresar</button>
+
+        <a href="./formulario.html" class="link-registro">Registrarse </a>
+      </form>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="footer-container">
+      <!-- Sección 1 -->
+      <div class="footer-section">
+        <h3>ASISTE+</h3>
+        <P>CESDE</P>
+        <p>Medellin, Colombia</p>
+      </div>
+
+      <!-- Sección 3 -->
+      <div class="footer-section">
+        <h3>Redes sociales</h3>
+        <div class="social-icons">
+          <a href="https://facebook.com" target="_blank" title="Facebook">
+            <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook">
+          </a>
+          <a href="https://wa.me/573001234567" target="_blank" title="WhatsApp">
+            <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp">
+          </a>
+          <a href="https://instagram.com" target="_blank" title="Instagram">
+            <img src="https://cdn-icons-png.flaticon.com/512/733/733558.png" alt="Instagram">
+          </a>
+          <a href="https://twitter.com" target="_blank" title="Twitter">
+            <img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" alt="Twitter">
+          </a>
+        </div>
+      </div>
+      <div class="referencias">
+        <a href="./home.html">Home</a><br>
+        <a href="./coordinador.html">Coordinador </a><br>
+        <a href="./useracudiente.html">Acudiente </a><br>
+        <a href="./userprofesor.html">Profesor </a><br>
+      </div>
+
+      <!-- Sección 4 -->
+      <div class="footer-section">
+        <h3>Desarrollado por</h3>
+        <p>Karina Arboleda Garcia</p>
+        <p>Mariana Gil Velez</p>
+        <p>Emanuel Quintero Caro</p>
+        <p>Manuela Bermudez Montoya</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2025 ASISTE+ | Todos los derechos reservados</p>
+    </div>
+  </footer>
+  <script src="./login.js"></script>
+  <script src="./animations.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,254 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudiantes</title>
+    <link rel="stylesheet" href="./css/estudiantes.css">
+    <link rel="stylesheet" href="./css/nav.css">
+    <link rel="stylesheet" href="./css/footer.css">
+    <link rel="stylesheet" href="./css/coordinador.css">
+</head>
+
+<body>
+    <nav>
+        <ul>
+            <li><a href="./home.html"><img src="./img/logo.png" alt="WhatsApp"></a></li>
+            <li><a href="home.html">Home</a></li>
+            <li><a href="userprofesor.html">Profesor</a></li>
+            <li><a href="useracudiente.html">Acudiente</a></li>
+            <li><a href="coordinador.html">Coordinador</a></li>
+            <li><a href="userlogin.html">Login</a></li>
+
+
+        </ul>
+    </nav>
+    <section>
+        <h1 class="atras">
+            <a href="./coordinador.html">⬅️</a>
+        </h1>
+    </section>
+    
+   <h2 class="section-title">Lista de grados y faltas</h2>
+    <p id="resumen-asistencia" class="attendance-summary"></p>
+    <button id="btnExportEstPDF" class="btn-export-pdf">📄 Exportar Lista PDF</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Nombre del Estudiante</th>
+                <th>Faltas</th>
+                <th>Asistencia</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-faltas">
+        </tbody>
+    </table>
+    <section class="calendar">
+        <h2 class="section-title">Calendario del Grado-Mes de abril         
+        </h2>
+        <div class="calendar-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>DO</th>
+                        <th>LU</th>
+                        <th>MA</th>
+                        <th>MI</th>
+                        <th>JU</th>
+                        <th>VI</th>
+                        <th>SA</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>2</td>
+                        <td>3</td>
+                        <td>4</td>
+                        <td>5</td>
+                        <td>6</td>
+                        <td>7</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>9</td>
+                        <td>10</td>
+                        <td>11</td>
+                        <td>12</td>
+                        <td>13</td>
+                        <td>14</td>
+                    </tr>
+                    <tr>
+                        <td>15</td>
+                        <td>16</td>
+                        <td>17</td>
+                        <td>18</td>
+                        <td>19</td>
+                        <td>20</td>
+                        <td>21</td>
+                    </tr>
+                    <tr>
+                        <td>22</td>
+                        <td>23</td>
+                        <td>24</td>
+                        <td>25</td>
+                        <td>26</td>
+                        <td>27</td>
+                        <td>28</td>
+                    </tr>
+                    <tr>
+                        <td>29</td>
+                        <td>30</td>
+                        <td>31</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <script src="./asistencia.js"></script>
+
+    <!-- jsPDF para exportar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script>
+        document.getElementById('btnExportEstPDF').addEventListener('click', function () {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Encabezado azul
+            doc.setFillColor(10, 63, 98);
+            doc.rect(0, 0, 210, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(26);
+            doc.setFont('helvetica', 'bold');
+            doc.text('ASISTE+', 105, 17, { align: 'center' });
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Lista de Faltas por Estudiante', 105, 28, { align: 'center' });
+            doc.text('Fecha: ' + new Date().toLocaleDateString('es-CO'), 105, 36, { align: 'center' });
+
+            // Resumen de asistencia
+            let totalBien = 0, totalMejorar = 0;
+            document.querySelectorAll('#tabla-faltas tr').forEach(tr => {
+                const estadoCell = tr.cells[4];
+                if (!estadoCell) return;
+                if (estadoCell.textContent.trim() === 'Bien') totalBien++;
+                else if (estadoCell.textContent.trim() === 'Debe mejorar') totalMejorar++;
+            });
+
+            doc.setTextColor(30, 30, 30);
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(34, 139, 34);
+            doc.text('Estado Bien: ' + totalBien, 14, 52);
+            doc.setTextColor(180, 0, 0);
+            doc.text('Debe mejorar: ' + totalMejorar, 80, 52);
+
+            // Filas de la tabla
+            const filas = [];
+            document.querySelectorAll('#tabla-faltas tr').forEach((tr, i) => {
+                if (tr.cells.length < 5) return;
+                const num    = tr.cells[0].textContent.trim();
+                const nombre = tr.cells[1].textContent.trim();
+                const faltas = tr.cells[2].textContent.trim();
+                const asist  = tr.cells[3].textContent.trim();
+                const estado = tr.cells[4].textContent.trim();
+                filas.push([
+                    num,
+                    nombre,
+                    faltas,
+                    asist,
+                    {
+                        content: estado,
+                        styles: {
+                            textColor: estado === 'Bien' ? [34, 139, 34] : [180, 0, 0],
+                            fontStyle: 'bold'
+                        }
+                    }
+                ]);
+            });
+
+            doc.autoTable({
+                startY: 60,
+                head: [['#', 'Estudiante', 'Faltas', 'Asistencia %', 'Estado']],
+                body: filas,
+                headStyles: { fillColor: [17, 126, 203], textColor: 255, fontStyle: 'bold', fontSize: 11 },
+                alternateRowStyles: { fillColor: [240, 248, 255] },
+                styles: { fontSize: 11, cellPadding: 7, halign: 'center' },
+                columnStyles: { 1: { halign: 'left' } }
+            });
+
+            // Pie de página
+            doc.setFontSize(9);
+            doc.setTextColor(150);
+            doc.text('ASISTE+ | CESDE | Medellín, Colombia', 105, doc.internal.pageSize.height - 10, { align: 'center' });
+
+            const fecha = new Date().toLocaleDateString('es-CO').replace(/\//g, '-');
+            doc.save('lista_estudiantes_' + fecha + '.pdf');
+        });
+    </script>
+
+</body>
+<footer class="footer">
+    <div class="footer-container">
+        <!-- SecciÃ³n 1 -->
+        <div class="footer-section">
+            <h3>ASISTE+</h3>
+            <P>CESDE</P>
+            <p>Medellin, Colombia</p>
+        </div>
+
+        <!-- SecciÃ³n 3 -->
+        <div class="footer-section">
+            <h3>Redes sociales</h3>
+            <div class="social-icons">
+                <a href="https://facebook.com" target="_blank" title="Facebook">
+                    <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook">
+                </a>
+                <a href="https://wa.me/573001234567" target="_blank" title="WhatsApp">
+                    <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp">
+                </a>
+                <a href="https://instagram.com" target="_blank" title="Instagram">
+                    <img src="https://cdn-icons-png.flaticon.com/512/733/733558.png" alt="Instagram">
+                </a>
+                <a href="https://twitter.com" target="_blank" title="Twitter">
+                    <img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" alt="Twitter">
+                </a>
+            </div>
+        </div>
+        <div class="referencias">
+            <a href="./home.html">Home</a><br>
+            <a href="./coordinador.html">Coordinador </a><br>
+            <a href="./useracudiente.html">Acudiente </a><br>
+            <a href="./userprofesor.html">Profesor </a><br>
+        </div>
+
+        <!-- SecciÃ³n 4 -->
+        <div class="footer-section">
+            <h3>Desarrollado por</h3>
+            <p>Karina Arboleda Garcia</p>
+            <p>Mariana Gil Velez</p>
+            <p>Emanuel Quintero Caro</p>
+            <p>Manuela Bermudez Montoya</p>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2025 ASISTE+ | Todos los derechos reservados</p>
+    </div>
+</footer>
+
+<script src="./animations.js"></script>
+</html>
+
+
+

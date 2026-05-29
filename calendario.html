@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="./css/calendario.css">
+  <link rel="stylesheet" href="./css/nav.css">
+  <link rel="stylesheet" href="./css/footer.css">
+</head>
+
+
+<body>
+  <nav>
+    <ul>
+      <li><img src=".//img/logo.png" alt=" "><a href="home.html"></a></li>
+      <li><a href="home.html">Home</a></li>
+      <li><a href="userprofesor.html">Profesor</a></li>
+      <li><a href="useracudiente.html">Acudiente</a></li>
+      <li><a href="coordinador.html">Coordinador</a></li>
+      <li><a href="userlogin.html">Login</a></li>
+
+    </ul>
+  </nav>
+  <main>
+    <div class="calendar-wrap" role="application" aria-label="Calendario">
+      <div class="cal-header">
+        <div class="title">
+          <div style="font-size:14px;color:var(--muted);">Mi calendario</div>
+          <div class="month-year" id="monthYear">Mes Año</div>
+        </div>
+
+        <div class="controls" aria-hidden="false">
+          <button class="btn" id="prevBtn" title="Mes anterior">◀</button>
+          <button class="btn" id="todayBtn" title="Hoy">Hoy</button>
+          <button class="btn" id="nextBtn" title="Mes siguiente">▶</button>
+        </div>
+      </div>
+
+      <div class="view-row">
+        <div class="calendar" id="calendar" aria-live="polite">
+          <div class="weekdays">
+            <div>Lun</div>
+            <div>Mar</div>
+            <div>Mié</div>
+            <div>Jue</div>
+            <div>Vie</div>
+            <div>Sáb</div>
+            <div>Dom</div>
+          </div>
+          <div class="days" id="daysGrid" role="grid"></div>
+        </div>
+
+        <aside class="side" aria-label="Panel lateral">
+          <h3>Fecha seleccionada</h3>
+          <div class="selected-info" id="selectedInfo">
+            <p id="noSelection">Ninguna fecha seleccionada. Haz clic en un día.</p>
+            <div id="selectionDetails" style="display:none;">
+              <p id="selDate" style="font-weight:700; margin-bottom:6px;"></p>
+              <p id="selIso" style="color:var(--muted); font-size:13px;"></p>
+            </div>
+          </div>
+
+          <h3>Leyenda</h3>
+          <div class="legend">
+            <div class="item"><span class="small-dot"></span><span>Evento importante</span></div>
+            <div class="item"><span
+                style="width:12px;height:12px;border-radius:4px;background:var(--today-bg);display:inline-block;margin-right:8px;"></span><span>Hoy</span>
+            </div>
+            <div class="item"><span
+                style="width:12px;height:12px;border-radius:4px;background:var(--accent);display:inline-block;margin-right:8px;"></span><span>Seleccionado</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script>
+      // calendario funcional: cambia meses, resalta hoy y seleccion
+      (function () {
+        const daysGrid = document.getElementById('daysGrid');
+        const monthYear = document.getElementById('monthYear');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const todayBtn = document.getElementById('todayBtn');
+        const selDateEl = document.getElementById('selDate');
+        const selIsoEl = document.getElementById('selIso');
+        const noSel = document.getElementById('noSelection');
+        const selDetails = document.getElementById('selectionDetails');
+
+        let today = new Date();
+        let viewYear = today.getFullYear();
+        let viewMonth = today.getMonth(); // 0..11
+        let selected = null; // Date object
+
+        function render() {
+          daysGrid.innerHTML = '';
+          const firstOfMonth = new Date(viewYear, viewMonth, 1);
+          // day index where week starts Monday (0..6)
+          const startDay = (firstOfMonth.getDay() + 6) % 7; // convert Sun=0..Sat=6 to Mon=0..Sun=6
+          const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+          // previous month tail
+          const prevDays = startDay;
+          const prevMonthLastDay = new Date(viewYear, viewMonth, 0).getDate();
+
+          // fill a 6x7 grid (some months need 6 rows)
+          const totalCells = 42;
+          for (let i = 0; i < totalCells; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'day';
+            cell.setAttribute('role', 'gridcell');
+            const dayNumEl = document.createElement('div');
+            dayNumEl.className = 'num';
+            // determine which date this cell represents
+            let cellDate;
+            if (i < prevDays) {
+              // previous month
+              const d = prevMonthLastDay - (prevDays - 1) + i;
+              dayNumEl.textContent = d;
+              cell.classList.add('outside');
+              cellDate = new Date(viewYear, viewMonth - 1, d);
+            } else if (i >= prevDays + daysInMonth) {
+              // next month
+              const d = i - (prevDays + daysInMonth) + 1;
+              dayNumEl.textContent = d;
+              cell.classList.add('outside');
+              cellDate = new Date(viewYear, viewMonth + 1, d);
+            } else {
+              const d = i - prevDays + 1;
+              dayNumEl.textContent = d;
+              cellDate = new Date(viewYear, viewMonth, d);
+            }
+
+            // mark today
+            if (isSameDate(cellDate, today)) {
+              cell.classList.add('today');
+            }
+
+            // mark selected
+            if (selected && isSameDate(cellDate, selected)) {
+              cell.classList.add('selected');
+            }
+
+            cell.appendChild(dayNumEl);
+
+            // attach click handler to select
+            (function (dt, el) {
+              el.addEventListener('click', () => {
+                selected = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+                // if clicked day outside current month, navigate to that month
+                if (dt.getMonth() !== viewMonth || dt.getFullYear() !== viewYear) {
+                  viewMonth = dt.getMonth();
+                  viewYear = dt.getFullYear();
+                }
+                render();
+                showSelection();
+              });
+            })(cellDate, cell);
+
+            daysGrid.appendChild(cell);
+          }
+
+          // set header
+          const monthNames = [
+            'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+            'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+          ];
+          monthYear.textContent = `${monthNames[viewMonth]} ${viewYear}`;
+        }
+
+        function isSameDate(a, b) {
+          return a && b && a.getFullYear() === b.getFullYear()
+            && a.getMonth() === b.getMonth()
+            && a.getDate() === b.getDate();
+        }
+
+        function showSelection() {
+          if (!selected) {
+            noSel.style.display = 'block';
+            selDetails.style.display = 'none';
+            return;
+          }
+          noSel.style.display = 'none';
+          selDetails.style.display = 'block';
+          const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+          selDateEl.textContent = selected.toLocaleDateString('es-ES', opts);
+          selIsoEl.textContent = `ISO: ${selected.getFullYear()}-${String(selected.getMonth() + 1).padStart(2, '0')}-${String(selected.getDate()).padStart(2, '0')}`;
+        }
+
+        // control buttons
+        prevBtn.addEventListener('click', () => {
+          viewMonth--;
+          if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+          render();
+        });
+        nextBtn.addEventListener('click', () => {
+          viewMonth++;
+          if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+          render();
+        });
+        todayBtn.addEventListener('click', () => {
+          viewYear = today.getFullYear();
+          viewMonth = today.getMonth();
+          selected = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+          render();
+          showSelection();
+        });
+
+        // init
+        render();
+      })();
+    </script>
+
+  </main>
+</body>
+
+<footer class="footer">
+  <div class="footer-container">
+    <!-- Sección 1 -->
+    <div class="footer-section">
+      <h3>ASISTE+</h3>
+      <P>CESDE</P>
+      <p>Medellin, Colombia</p>
+    </div>
+
+    <!-- Sección 3 -->
+    <div class="footer-section">
+      <h3>Redes sociales</h3>
+      <div class="social-icons">
+        <a href="https://facebook.com" target="_blank" title="Facebook">
+          <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook">
+        </a>
+        <a href="https://wa.me/573001234567" target="_blank" title="WhatsApp">
+          <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp">
+        </a>
+        <a href="https://instagram.com" target="_blank" title="Instagram">
+          <img src="https://cdn-icons-png.flaticon.com/512/733/733558.png" alt="Instagram">
+        </a>
+        <a href="https://twitter.com" target="_blank" title="Twitter">
+          <img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" alt="Twitter">
+        </a>
+      </div>
+    </div>
+    <div class="referencias">
+      <a href="./home.html">Home</a><br>
+      <a href="./coordinador.html">Coordinador </a><br>
+      <a href="./useracudiente.html">Acudiente </a><br>
+      <a href="./userprofesor.html">Profesor </a><br>
+    </div>
+
+    <!-- Sección 4 -->
+    <div class="footer-section">
+      <h3>Desarrollado por</h3>
+      <p>Karina Arboleda Garcia</p>
+      <p>Mariana Gil Velez</p>
+      <p>Emanuel Quintero Caro</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2025 ASISTE+ | Todos los derechos reservados</p>
+  </div>
+</footer>
+
+
+
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistencia - Profesor</title>
+
+    <!-- Estilos -->
+    <link rel="stylesheet" href="./css/nav.css">
+    <link rel="stylesheet" href="./css/profesor.css">
+    <link rel="stylesheet" href="./css/footer.css">
+
+</head>
+
+<body>
+    <!-- Navegación -->
+    <nav>
+        <ul>
+            <li><a href="./home.html"><img src="./img/logo.png" alt="Logo"></a></li>
+            <li><a href="home.html">Home</a></li>
+            <li><a href="userprofesor.html">Profesor</a></li>
+            <li><a href="useracudiente.html">Acudiente</a></li>
+            <li><a href="coordinador.html">Coordinador</a></li>
+            <li><a href="./userlogin.html">Login</a></li>
+        </ul>
+    </nav>
+
+    <!-- Contenido principal -->
+
+    <div class="main">
+        <!-- Tabla de asistencia -->
+        <table id="tablaAsistencia">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Estudiante</th>
+                    <th>Asistencia</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>Mariana</td>
+                    <td><button class="asistencia-btn presente">Presente</button></td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Emanuel</td>
+                    <td><button class="asistencia-btn ausente">Ausente</button></td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>Luis</td>
+                    <td><button class="asistencia-btn presente">Presente</button></td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>Juan</td>
+                    <td><button class="asistencia-btn ausente">Ausente</button></td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td>Luisa</td>
+                    <td><button class="asistencia-btn presente">Presente</button></td>
+                </tr>
+                <tr>
+                    <td>6</td>
+                    <td>Susana</td>
+                    <td><button class="asistencia-btn presente">Presente</button></td>
+                </tr>
+                <tr>
+                    <td>7</td>
+                    <td>Erika</td>
+                    <td><button class="asistencia-btn presente">Presente</button></td>
+                </tr>
+                <tr>
+                    <td>8</td>
+                    <td>Camila</td>
+                    <td><button class="asistencia-btn presente">Presente</button></td>
+                </tr>
+                <tr>
+                    <td>9</td>
+                    <td>Jorge</td>
+                    <td><button class="asistencia-btn presente">Presente</button></td>
+                </tr>
+                <tr>
+                    <td>10</td>
+                    <td>Juliana</td>
+                    <td><button class="asistencia-btn ausente">Ausente</button></td>
+                </tr>
+                <tr>
+                    <td>11</td>
+                    <td>Mateo</td>
+                    <td><button class="asistencia-btn presente">Presente</button></td>
+                </tr>
+                <tr>
+                    <td>12</td>
+                    <td>Leidy</td>
+                    <td><button class="asistencia-btn presente">Presente</button></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Panel derecho -->
+        <div class="right-panel">
+            <div class="qr-box" id="generarQR">GENERAR<br>QR</div>
+            <div id="qrcode"></div>
+            <a href="calendario.html" class="calendar">📅 Ver calendario</a>
+            <button id="btnExportPDF" class="btn-export-pdf">📄 Exportar PDF</button>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+    <script>
+        document.querySelectorAll(".asistencia-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                if (btn.classList.contains("presente")) {
+                    btn.classList.remove("presente");
+                    btn.classList.add("ausente");
+                    btn.textContent = "Ausente";
+                } else {
+                    btn.classList.remove("ausente");
+                    btn.classList.add("presente");
+                    btn.textContent = "Presente";
+                }
+            });
+        });
+
+        const generarQR = document.getElementById("generarQR");
+        const qrcodeDiv = document.getElementById("qrcode");
+
+        generarQR.addEventListener("click", () => {
+            const filas = document.querySelectorAll("#tablaAsistencia tbody tr");
+            let datos = "ASISTENCIA - Docente: Julio Cesar\n\n";
+            filas.forEach(fila => {
+                const nombre = fila.children[1].innerText;
+                const estado = fila.querySelector("button").textContent;
+                datos += `${nombre}: ${estado}\n`;
+            });
+
+            qrcodeDiv.innerHTML = "";
+            new QRCode(qrcodeDiv, {
+                text: datos,
+                width: 200,
+                height: 200,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        });
+    </script>
+
+    <!-- jsPDF para exportar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script>
+        document.getElementById('btnExportPDF').addEventListener('click', function () {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Encabezado azul
+            doc.setFillColor(10, 63, 98);
+            doc.rect(0, 0, 210, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(26);
+            doc.setFont('helvetica', 'bold');
+            doc.text('ASISTE+', 105, 17, { align: 'center' });
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Reporte de Asistencia', 105, 28, { align: 'center' });
+            doc.text('Fecha: ' + new Date().toLocaleDateString('es-CO'), 105, 36, { align: 'center' });
+
+            // Información del docente
+            doc.setTextColor(30, 30, 30);
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Docente:', 14, 52);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Julio César', 40, 52);
+
+            // Conteo de presentes y ausentes
+            let presentes = 0, ausentes = 0;
+            document.querySelectorAll('.asistencia-btn').forEach(btn => {
+                btn.classList.contains('presente') ? presentes++ : ausentes++;
+            });
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(34, 139, 34);
+            doc.text('Presentes: ' + presentes, 14, 60);
+            doc.setTextColor(180, 0, 0);
+            doc.text('Ausentes: ' + ausentes, 70, 60);
+
+            // Tabla de asistencia
+            const filas = [];
+            document.querySelectorAll('#tablaAsistencia tbody tr').forEach((tr, i) => {
+                const nombre = tr.children[1].innerText;
+                const estado = tr.querySelector('button').textContent;
+                filas.push([
+                    i + 1,
+                    nombre,
+                    {
+                        content: estado,
+                        styles: {
+                            textColor: estado === 'Presente' ? [34, 139, 34] : [180, 0, 0],
+                            fontStyle: 'bold'
+                        }
+                    }
+                ]);
+            });
+
+            doc.autoTable({
+                startY: 68,
+                head: [['#', 'Estudiante', 'Estado']],
+                body: filas,
+                headStyles: { fillColor: [17, 126, 203], textColor: 255, fontStyle: 'bold', fontSize: 11 },
+                alternateRowStyles: { fillColor: [240, 248, 255] },
+                styles: { fontSize: 11, cellPadding: 7, halign: 'center' },
+                columnStyles: { 1: { halign: 'left' } }
+            });
+
+            // Pie de página
+            const pageCount = doc.internal.getNumberOfPages();
+            doc.setFontSize(9);
+            doc.setTextColor(150);
+            doc.text('ASISTE+ | CESDE | Medellín, Colombia', 105, doc.internal.pageSize.height - 10, { align: 'center' });
+
+            const fecha = new Date().toLocaleDateString('es-CO').replace(/\//g, '-');
+            doc.save('asistencia_' + fecha + '.pdf');
+        });
+    </script>
+    <footer class="footer">
+        <div class="footer-container">
+            <!-- Sección 1 -->
+            <div class="footer-section">
+                <h3>ASISTE+</h3>
+                <P>CESDE</P>
+                <p>Medellin, Colombia</p>
+            </div>
+
+            <!-- Sección 3 -->
+            <div class="footer-section">
+                <h3>Redes sociales</h3>
+                <div class="social-icons">
+                    <a href="https://facebook.com" target="_blank" title="Facebook">
+                        <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook">
+                    </a>
+                    <a href="https://wa.me/573001234567" target="_blank" title="WhatsApp">
+                        <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp">
+                    </a>
+                    <a href="https://instagram.com" target="_blank" title="Instagram">
+                        <img src="https://cdn-icons-png.flaticon.com/512/733/733558.png" alt="Instagram">
+                    </a>
+                    <a href="https://twitter.com" target="_blank" title="Twitter">
+                        <img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" alt="Twitter">
+                    </a>
+                </div>
+            </div>
+            <div class="referencias">
+                <a href="./home.html">Home</a><br>
+                <a href="./coordinador.html">Coordinador </a><br>
+                <a href="./useracudiente.html">Acudiente </a><br>
+                <a href="./userprofesor.html">Profesor </a><br>
+            </div>
+
+            <!-- Sección 4 -->
+            <div class="footer-section">
+                <h3>Desarrollado por</h3>
+                <p>Karina Arboleda Garcia</p>
+                <p>Mariana Gil Velez</p>
+                <p>Emanuel Quintero Caro</p>
+                <p>Manuela Bermudez Montoya</p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2025 ASISTE+ | Todos los derechos reservados</p>
+        </div>
+    </footer>
+    <script src="./animations.js"></script>
+</body>
+</html>
